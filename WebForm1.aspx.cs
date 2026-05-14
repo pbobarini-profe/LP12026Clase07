@@ -23,13 +23,14 @@ namespace LP12026Clase07
             if(Directory.Exists(path))
             {
                 string[] nombresArchivos = Directory.GetFiles(path);
-                List<Archivo> archivos = new List<Archivo>();
+                List<DtoArchivo> archivos = new List<DtoArchivo>();
                 foreach (string archivo in nombresArchivos)
                 {
                     string nombre = Path.GetFileName(archivo);
                     long tamanio = new FileInfo(archivo).Length/1024;
                     string vpath = $"~/archivos/{nombre}";
-                    Archivo archivo1 = new Archivo(nombre, tamanio, archivo, vpath);
+                    string extension = Path.GetExtension(archivo);
+                    DtoArchivo archivo1 = new DtoArchivo(nombre, tamanio, archivo, vpath, extension);
                     archivos.Add(archivo1);
                 }
                 GridView1.DataSource = archivos;
@@ -83,10 +84,17 @@ namespace LP12026Clase07
             }
             catch (Exception ex)
             {
-                string script = $@"<script>
-                    alert('{ex.Message}');
+                string script = $@"
+            <script>
+                    Swal.fire({{title: 'Error!',
+                      text: '{ex.Message}',
+                      icon: 'error',
+                      confirmButtonText: 'Ok'
+                    }});
                         </script>";
-                Response.Write(script);
+                //alert('{ex.Message}');
+
+                ClientScript.RegisterStartupScript(this.GetType(), "SweetAlert",script);
             }
             
             cargarGrilla();
